@@ -1526,7 +1526,7 @@ private fun ClipboardSettingsScreen(
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = "Keep up to 30 recent copied items for quick pasting",
+                    text = "Keep up to 100 recent copied items and 5 pinned items for quick pasting",
                     color = colors.onSurfaceVariant,
                     fontSize = 12.sp
                 )

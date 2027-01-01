@@ -2446,6 +2446,15 @@ class BikolpoImeService :
             }
             if (!committed) {
                 showClipboardNotice("This text box doesn't support images")
+            } else {
+                val autoExpire = preferences.isClipboardAutoExpireEnabled()
+                serviceScope.launch(Dispatchers.IO) {
+                    clipboardStore.deleteImageAfterPaste(item.id)
+                    val updated = clipboardStore.getItems(autoExpire)
+                    withContext(Dispatchers.Main) {
+                        uiState.update { it.copy(clipboardItems = updated) }
+                    }
+                }
             }
             return
         }

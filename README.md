@@ -13,7 +13,7 @@ Bikolpo (`বিকল্প`) is a lightweight Android keyboard designed around
 - **Offline Voice Input:** Speak naturally in Bangla, English, Arabic, Urdu, or Hindi using downloadable offline voice packs that stay on your phone.
 - **Natural Multilingual Typing:** Type Bangla, Hindi, and Urdu phonetically with English letters or switch instantly to native letter layouts (`ক খ গ`, `क ख ग`, `ا ب پ`), plus a full Arabic keyboard with one-tap vowel marks.
 - **One-Tap Word Correction:** Tap or select any word while in voice mode to replace, delete, or jump straight to typing it.
-- **Rich Clipboard:** Keep up to 30 recent and 30 pinned text, link, and image clips with automatic skipping of passwords and sensitive items.
+- **Rich Clipboard:** Keep up to 100 recent and 5 pinned text, link, and image clips with automatic skipping of passwords and sensitive items.
 - **Emoji Panel & Text Shortcuts:** Browse a built-in emoji picker with quick keyword suggestions and custom multi-phrase text shortcuts.
 - **100% On-Device Privacy & Portable Backup:** Personal word choices, shortcuts, and preferences stay private in app storage and can be exported or restored anytime.
 
