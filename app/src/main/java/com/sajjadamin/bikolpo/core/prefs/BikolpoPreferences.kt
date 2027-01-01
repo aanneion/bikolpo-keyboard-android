@@ -546,6 +546,12 @@ class BikolpoPreferences internal constructor(
         prefs.edit().putLong(KEY_MEDIA_IMPORT_LAST_SEEN_SEC, value).apply()
     }
 
+    fun isShowSuggestionsEnabled(): Boolean = prefs.getBoolean(KEY_SHOW_SUGGESTIONS, true)
+
+    fun setShowSuggestionsEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SHOW_SUGGESTIONS, enabled).apply()
+    }
+
     fun getClipboardEpoch(): Long = readClipboardEpoch()
 
     fun bumpClipboardEpoch() {
@@ -770,6 +776,7 @@ class BikolpoPreferences internal constructor(
         private const val KEY_CLIPBOARD_AUTO_EXPIRE_ENABLED = "clipboard_auto_expire_enabled"
         private const val KEY_CLIPBOARD_EPOCH = "clipboard_epoch"
         private const val KEY_MEDIA_IMPORT_ENABLED = "media_import_enabled"
+        private const val KEY_SHOW_SUGGESTIONS = "show_suggestions"
         private const val KEY_MEDIA_IMPORT_LAST_SEEN_SEC = "media_import_last_seen_sec"
         private const val KEY_TERMINAL_KEYS_ENABLED = "terminal_keys_enabled"
         private const val KEY_TEXT_SHORTCUTS_EPOCH = "text_shortcuts_epoch"

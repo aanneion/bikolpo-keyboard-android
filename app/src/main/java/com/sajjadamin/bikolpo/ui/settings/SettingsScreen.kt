@@ -161,6 +161,7 @@ fun SettingsScreen(
     val arabicHarakatBarEnabled by viewModel.arabicHarakatBarEnabled.collectAsState()
     val englishOptionInBanglaEnabled by viewModel.englishOptionInBanglaEnabled.collectAsState()
     val nextWordPredictionEnabled by viewModel.nextWordPredictionEnabled.collectAsState()
+    val showSuggestionsEnabled by viewModel.showSuggestionsEnabled.collectAsState()
     val pickToFixEnabled by viewModel.pickToFixEnabled.collectAsState()
     val clipboardHistoryEnabled by viewModel.clipboardHistoryEnabled.collectAsState()
     val clipboardImagesEnabled by viewModel.clipboardImagesEnabled.collectAsState()
@@ -398,6 +399,8 @@ fun SettingsScreen(
                     SettingsDestination.TYPING_FEEDBACK -> TypingAndFeedbackScreen(
                         englishOptionInBanglaEnabled = englishOptionInBanglaEnabled,
                         nextWordPredictionEnabled = nextWordPredictionEnabled,
+                        showSuggestionsEnabled = showSuggestionsEnabled,
+                        onShowSuggestionsChange = viewModel::setShowSuggestionsEnabled,
                         pickToFixEnabled = pickToFixEnabled,
                         emojiSuggestionsEnabled = emojiSuggestionsEnabled,
                         autoCapitalizationEnabled = autoCapitalizationEnabled,
@@ -1672,6 +1675,8 @@ private fun ClipboardSettingsScreen(
 private fun TypingAndFeedbackScreen(
     englishOptionInBanglaEnabled: Boolean,
     nextWordPredictionEnabled: Boolean,
+    showSuggestionsEnabled: Boolean,
+    onShowSuggestionsChange: (Boolean) -> Unit,
     pickToFixEnabled: Boolean,
     emojiSuggestionsEnabled: Boolean,
     autoCapitalizationEnabled: Boolean,
@@ -1694,6 +1699,33 @@ private fun TypingAndFeedbackScreen(
     val colors = MaterialTheme.colorScheme
 
     SectionCard(title = "Suggestions") {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Show Suggestions",
+                    color = colors.onSurface,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = "Show word suggestions while typing. Turn off to hide them.",
+                    color = colors.onSurfaceVariant,
+                    fontSize = 12.sp
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Switch(
+                checked = showSuggestionsEnabled,
+                onCheckedChange = onShowSuggestionsChange
+            )
+        }
+
+        HorizontalDivider(color = colors.outlineVariant)
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,

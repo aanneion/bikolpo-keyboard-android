@@ -21,7 +21,10 @@ sealed class VoiceRecognitionEvent {
     data class EndOfUtterance(val atSeconds: Float, val probability: Float) : VoiceRecognitionEvent()
 }
 
-class VoiceEngine {
+class VoiceEngine(
+    /** When true (default), punctuation from the ASR model is kept and attached to the previous word. */
+    private val keepPunctuation: Boolean = true
+) {
     // Dedicated single-thread dispatcher keeps native voice threads pinned to big-core affinity.
     private val engineExecutor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "bikolpo-voice").apply { isDaemon = true }
@@ -191,9 +194,10 @@ class VoiceEngine {
         for (item in arr) {
             val obj = item.asJsonObject
             val rawText = obj.get("text")?.asString ?: continue
-            val cleaned = stripAutoPunctuation(rawText)
+            val cleaned = if (keepPunctuation) keepPunctuationText(rawText) else stripAutoPunctuation(rawText)
             if (cleaned.isEmpty()) continue
-            val join = obj.get("join")?.asBoolean ?: false
+            // Punctuation-only tokens attach to the previous word (no space before "।", "?", ",").
+            val join = (obj.get("join")?.asBoolean ?: false) || isPunctuationOnly(cleaned)
             list.add(VoiceEventWord(text = cleaned, join = join))
         }
         return list
@@ -230,6 +234,24 @@ class VoiceEngine {
                 sb.append(ch)
             }
             return MULTI_SPACE_REGEX.replace(sb.toString(), " ").trim()
+        }
+
+        private val PUNCT_CHARS = "।॥.,?!;:"
+
+        private fun isPunctuationOnly(text: String): Boolean =
+            text.isNotEmpty() && text.all { it in PUNCT_CHARS }
+
+        /**
+         * Keeps sentence punctuation (।, ?, !, ., ,) and removes only quotes/brackets and
+         * stray dashes. Spaces before punctuation are removed and repeated marks collapsed.
+         */
+        fun keepPunctuationText(raw: String): String {
+            if (raw.isEmpty()) return ""
+            val cleaned = raw
+                .replace(Regex("[\"“”‘’()\\[\\]«»…—–]"), "")
+                .replace(Regex("\\s+([।॥.,?!;:])"), "$1")
+                .replace(Regex("([।॥.,?!;:])\\1+"), "$1")
+            return MULTI_SPACE_REGEX.replace(cleaned, " ").trim()
         }
 
         fun joinWords(words: List<VoiceEventWord>): String {

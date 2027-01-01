@@ -1286,7 +1286,9 @@ class BikolpoImeService :
         val currentWord = extractTrailingBanglaWord(
             currentInputConnection?.getTextBeforeCursor(40, 0)?.toString()
         )
-        val suggestions = if (currentWord.isEmpty()) {
+        val suggestions = if (!preferences.isShowSuggestionsEnabled()) {
+            emptyList()
+        } else if (currentWord.isEmpty()) {
             emptyList()
         } else {
             OffensiveWordFilter.filterSuggestions(
@@ -1812,7 +1814,11 @@ class BikolpoImeService :
             before.orEmpty()
         }
         val prevWords = splitSentenceWords(prefixBeforeWord).takeLast(3)
-        val raw = typingEngine.suggestEnglish(span.word, prevWords)
+        val raw = if (preferences.isShowSuggestionsEnabled()) {
+            typingEngine.suggestEnglish(span.word, prevWords)
+        } else {
+            emptyList()
+        }
         val filtered = OffensiveWordFilter.filterSuggestions(
             raw,
             preferences.isBlockOffensiveWordsEnabled()
@@ -1831,6 +1837,7 @@ class BikolpoImeService :
 
         val active = state.mode == KeyboardMode.TYPING &&
             state.isNextWordPredictionEnabled &&
+            preferences.isShowSuggestionsEnabled() &&
             state.symbolLayer == SymbolLayer.ALPHA &&
             !isPersonalizedLearningBlocked(currentInputEditorInfo) &&
             !phoneticBuffer.state().isActive &&

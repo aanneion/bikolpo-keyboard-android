@@ -27,6 +27,13 @@ class VoiceEngineTest {
     }
 
     @Test
+    fun keepPunctuationAttachesToPreviousWord() {
+        assertEquals("আমি বাংলায় কথা বলি।", VoiceEngine.keepPunctuationText("আমি বাংলায় কথা বলি ।"))
+        assertEquals("কেমন আছো?", VoiceEngine.keepPunctuationText("কেমন আছো??"))
+        assertEquals("ok, yes!", VoiceEngine.keepPunctuationText("\"ok\", yes!"))
+    }
+
+    @Test
     fun pushAudioDropsStaleGenerationEventsWithoutSession() = runBlocking {
         val engine = VoiceEngine()
         val stale = engine.pushAudio(FloatArray(16), 16, generation = 99L)

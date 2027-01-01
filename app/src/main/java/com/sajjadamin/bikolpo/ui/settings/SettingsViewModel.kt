@@ -244,6 +244,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         _mediaImportEnabled.value = enabled
     }
 
+    private val _showSuggestionsEnabled = MutableStateFlow(preferences.isShowSuggestionsEnabled())
+    val showSuggestionsEnabled: StateFlow<Boolean> = _showSuggestionsEnabled.asStateFlow()
+
+    fun setShowSuggestionsEnabled(enabled: Boolean) {
+        preferences.setShowSuggestionsEnabled(enabled)
+        _showSuggestionsEnabled.value = enabled
+    }
+
     fun setClipboardAutoExpireEnabled(enabled: Boolean) {
         preferences.setClipboardAutoExpireEnabled(enabled)
         refreshClipboardCount()
