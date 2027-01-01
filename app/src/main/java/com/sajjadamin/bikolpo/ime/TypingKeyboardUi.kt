@@ -399,8 +399,30 @@ private fun SuggestionStrip(
                 }
             }
         } else if (!isPhoneticLang &&
-            (shortcutSuggestions.isNotEmpty() || emojiSuggestions.isNotEmpty())
+            (suggestions.isNotEmpty() || shortcutSuggestions.isNotEmpty() || emojiSuggestions.isNotEmpty())
         ) {
+            suggestions.forEachIndexed { index, word ->
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(
+                            if (index == 0) palette.actionContainer.copy(alpha = 0.6f)
+                            else palette.functionKeySurface.copy(alpha = 0.72f)
+                        )
+                        .clickable { onCandidateClick(word) }
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = word,
+                        color = if (index == 0) palette.onActionContainer else palette.textPrimary,
+                        fontSize = 14.sp,
+                        fontWeight = if (index == 0) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
             shortcutSuggestions.forEach { phrase ->
                 Box(
                     modifier = Modifier
@@ -1180,8 +1202,8 @@ internal fun EnterActionKeyCap(
     val view = LocalView.current
     KeyCapBox(
         modifier = modifier,
-        containerColor = palette.actionContainer,
-        borderColor = palette.actionContainer,
+        containerColor = palette.accent,
+        borderColor = palette.accent,
         elevation = 0.dp,
         onTap = onActionKey,
         onLongPress = {
@@ -1194,7 +1216,7 @@ internal fun EnterActionKeyCap(
         Icon(
             imageVector = Icons.Rounded.Settings,
             contentDescription = null,
-            tint = palette.onActionContainer.copy(alpha = 0.85f),
+            tint = palette.onAccent.copy(alpha = 0.8f),
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 3.dp, end = 4.dp)

@@ -42,6 +42,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.KeyboardReturn
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -1492,15 +1493,15 @@ private fun UnifiedTopBar(
                             .padding(horizontal = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = scriptShortcutLabel,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isScriptShortcutActive) {
+                        Icon(
+                            imageVector = Icons.Rounded.Translate,
+                            contentDescription = "Language",
+                            tint = if (isScriptShortcutActive) {
                                 palette.onActionContainer
                             } else {
                                 palette.textPrimary
-                            }
+                            },
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }

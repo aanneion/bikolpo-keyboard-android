@@ -1472,6 +1472,14 @@ private fun ClipboardSettingsScreen(
     val colors = MaterialTheme.colorScheme
     var showClearDialog by remember { mutableStateOf(false) }
 
+    val mediaContext = androidx.compose.ui.platform.LocalContext.current
+    val mediaPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) onMediaImportChange(true)
+    }
+
+
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
@@ -1552,13 +1560,13 @@ private fun ClipboardSettingsScreen(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Save Copied Images",
+                    text = "Save Copied Images & Screenshots",
                     color = if (clipboardHistoryEnabled) colors.onSurface else colors.onSurfaceVariant,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = "Keep copied screenshots and photos in clipboard",
+                    text = "Keep copied images, screenshots, and recent Downloads in clipboard history. Downloads need photo access.",
                     color = colors.onSurfaceVariant,
                     fontSize = 12.sp
                 )
@@ -1567,7 +1575,21 @@ private fun ClipboardSettingsScreen(
             Switch(
                 checked = clipboardImagesEnabled,
                 enabled = clipboardHistoryEnabled,
-                onCheckedChange = onClipboardImagesChange
+                onCheckedChange = { wantOn ->
+                    if (!wantOn) {
+                        onClipboardImagesChange(false)
+                        onMediaImportChange(false)
+                    } else {
+                        onClipboardImagesChange(true)
+                        if (com.sajjadamin.bikolpo.core.clipboard.RecentMediaImporter.hasPermission(mediaContext)) {
+                            onMediaImportChange(true)
+                        } else {
+                            mediaPermissionLauncher.launch(
+                                com.sajjadamin.bikolpo.core.clipboard.RecentMediaImporter.requiredPermission()
+                            )
+                        }
+                    }
+                }
             )
         }
 
@@ -1596,51 +1618,6 @@ private fun ClipboardSettingsScreen(
                 checked = clipboardAutoExpireEnabled,
                 enabled = clipboardHistoryEnabled,
                 onCheckedChange = onClipboardAutoExpireChange
-            )
-        }
-    }
-
-    val mediaContext = androidx.compose.ui.platform.LocalContext.current
-    val mediaPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) onMediaImportChange(true)
-    }
-
-    SectionCard(title = "Downloads & Screenshots") {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Save Recent Downloads & Screenshots",
-                    color = if (clipboardHistoryEnabled) colors.onSurface else colors.onSurfaceVariant,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = "Add new images from Download and Screenshots folders to clipboard history. Needs photo access.",
-                    color = colors.onSurfaceVariant,
-                    fontSize = 12.sp
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Switch(
-                checked = mediaImportEnabled,
-                enabled = clipboardHistoryEnabled,
-                onCheckedChange = { wantOn ->
-                    if (!wantOn) {
-                        onMediaImportChange(false)
-                    } else if (com.sajjadamin.bikolpo.core.clipboard.RecentMediaImporter.hasPermission(mediaContext)) {
-                        onMediaImportChange(true)
-                    } else {
-                        mediaPermissionLauncher.launch(
-                            com.sajjadamin.bikolpo.core.clipboard.RecentMediaImporter.requiredPermission()
-                        )
-                    }
-                }
             )
         }
     }
