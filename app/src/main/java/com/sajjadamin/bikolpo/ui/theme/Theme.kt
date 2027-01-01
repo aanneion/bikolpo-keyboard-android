@@ -88,7 +88,7 @@ private fun buildKeyboardPalette(
             backdrop = colorScheme.surfaceContainer,
             keySurface = colorScheme.surfaceContainerLowest,
             keyBorder = colorScheme.outlineVariant,
-            functionKeySurface = colorScheme.surfaceContainerHigh,
+            functionKeySurface = colorScheme.secondaryContainer,
             canvasSurface = colorScheme.surfaceContainerLow,
             canvasBorder = colorScheme.outlineVariant,
             textPrimary = colorScheme.onSurface,

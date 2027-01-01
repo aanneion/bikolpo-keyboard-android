@@ -1180,8 +1180,8 @@ internal fun EnterActionKeyCap(
     val view = LocalView.current
     KeyCapBox(
         modifier = modifier,
-        containerColor = palette.accent,
-        borderColor = palette.accent,
+        containerColor = palette.actionContainer,
+        borderColor = palette.actionContainer,
         elevation = 0.dp,
         onTap = onActionKey,
         onLongPress = {
@@ -1194,7 +1194,7 @@ internal fun EnterActionKeyCap(
         Icon(
             imageVector = Icons.Rounded.Settings,
             contentDescription = null,
-            tint = palette.onAccent.copy(alpha = 0.72f),
+            tint = palette.onActionContainer.copy(alpha = 0.85f),
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 3.dp, end = 4.dp)
@@ -1282,12 +1282,11 @@ internal fun HoldToRepeatKeyBox(
 
     Box(
         modifier = modifier
-            .shadow(if (palette.isDark || pressed) 0.dp else 1.dp, RoundedCornerShape(8.dp))
-            .clip(RoundedCornerShape(8.dp))
+            .shadow(0.dp, RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(
                 if (pressed) palette.keySurface else (containerColor ?: palette.functionKeySurface)
             )
-            .border(0.5.dp, (borderColor ?: palette.keyBorder).copy(alpha = if (palette.isDark) 1f else 0.55f), RoundedCornerShape(8.dp))
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
@@ -1352,7 +1351,7 @@ internal fun KeyCapBox(
     var keyCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     val resolvedBorder = borderColor ?: palette.keyBorder
-    val resolvedShadow = elevation ?: if (palette.isDark || pressed) 0.dp else 1.dp
+    val resolvedShadow = elevation ?: 0.dp
     val resolvedBg = if (pressed) {
         if (containerColor == palette.accent) containerColor.copy(alpha = 0.82f)
         else palette.functionKeySurface
@@ -1375,10 +1374,9 @@ internal fun KeyCapBox(
         modifier = modifier
             .onGloballyPositioned { keyCoords = it }
             .scale(pressScale)
-            .shadow(resolvedShadow, RoundedCornerShape(8.dp))
-            .clip(RoundedCornerShape(8.dp))
+            .shadow(resolvedShadow, RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(animatedBg)
-            .border(0.5.dp, resolvedBorder.copy(alpha = if (palette.isDark) 1f else 0.55f), RoundedCornerShape(8.dp))
             .pointerInput(onLongPress != null) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
