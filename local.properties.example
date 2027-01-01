@@ -1,0 +1,11 @@
+sdk.dir=/path/to/Android/sdk
+# ndk.dir=/path/to/Android/sdk/ndk/28.x.x
+VERSION_NAME=1.0.0
+VERSION_CODE=1
+
+# Release keystore configuration (copy to local.properties and set real values; never commit real secrets)
+RELEASE_STORE_FILE=keystore/bikolpo-release.jks
+RELEASE_KEY_ALIAS=bikolpo-release
+RELEASE_STORE_PASSWORD=your_keystore_password
+RELEASE_KEY_PASSWORD=your_key_password
+KEYSTORE_DNAME=CN=Your Name, OU=Bikolpo, O=Your Organization, L=Dhaka, S=Dhaka, C=BD

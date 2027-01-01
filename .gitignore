@@ -1,0 +1,58 @@
+# Project-local temp workspace, caches & unstripped debug symbols
+.agent/
+.tmp/
+
+# Environment, keystores & credentials (DO NOT COMMIT)
+.env
+.env.*
+!.env.example
+key.properties
+keystore.properties
+keystore/
+keystores/
+**/*.keystore
+**/*.jks
+*.pem
+*.key
+*.p12
+
+# Android & Gradle build artifacts
+/.gradle/
+.gradle/
+/.kotlin/
+.kotlin/
+/build/
+/app/build/
+**/build/
+.cxx/
+/local.properties
+local.properties
+/captures/
+GeneratedPluginRegistrant.java
+gradle-wrapper.jar
+/releases/
+releases/
+*.apk
+*.aab
+*.ap_
+
+# Rust JNI build artifacts
+rust-jni/target/
+target/
+**/*.rs.bk
+
+# Logs & local databases
+*.log
+*.sqlite
+*.db
+
+# OS & IDE files
+.DS_Store
+*.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.iml
+
+# Playstore Assets
+playstore-assets/

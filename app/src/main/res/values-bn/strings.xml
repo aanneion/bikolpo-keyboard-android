@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">বিকল্প</string>
+    <string name="app_tagline">ভয়েস-ফার্স্ট বহুভাষিক কিবোর্ড</string>
+    <string name="subtype_bangla">বাংলা</string>
+    <string name="subtype_english">English</string>
+</resources>

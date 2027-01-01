@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "updated_at": "2027-01-01T12:00:00Z",
+  "shared_detector": {
+    "version": 1,
+    "filename": "silero_vad.onnx",
+    "url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/silero_vad.onnx.gz",
+    "size_bytes": 1936861
+  },
+  "languages": [
+    {
+      "code": "bn",
+      "pack_id": "bn",
+      "name": "Bangla",
+      "native_name": "বাংলা",
+      "version": 1,
+      "filename": "bn.tzf",
+      "url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/bn.tzf.gz",
+      "size_bytes": 35834382
+    },
+    {
+      "code": "en",
+      "pack_id": "en",
+      "name": "English",
+      "native_name": "English",
+      "version": 1,
+      "filename": "en.tzf",
+      "url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/en-ru-uk.tzf.gz",
+      "size_bytes": 33400935
+    },
+    {
+      "code": "ar",
+      "pack_id": "ar",
+      "name": "Arabic",
+      "native_name": "العربية",
+      "version": 1,
+      "filename": "ar.tzf",
+      "url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/ar.tzf.gz",
+      "size_bytes": 31288180
+    },
+    {
+      "code": "ur",
+      "pack_id": "hi-mr-ur",
+      "name": "Urdu",
+      "native_name": "اردو",
+      "version": 1,
+      "filename": "hi-mr-ur.tzf",
+      "url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/hi-mr-ur.tzf.gz",
+      "size_bytes": 31845582
+    },
+    {
+      "code": "hi",
+      "pack_id": "hi-mr-ur",
+      "name": "Hindi",
+      "native_name": "हिन्दी",
+      "version": 1,
+      "filename": "hi-mr-ur.tzf",
+      "url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/hi-mr-ur.tzf.gz",
+      "size_bytes": 31845582
+    }
+  ]
+}
