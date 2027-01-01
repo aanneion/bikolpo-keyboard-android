@@ -120,7 +120,7 @@ fun TypingKeyboardBody(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(5.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         SuggestionStrip(
             height = suggestionStripHeight,
@@ -145,7 +145,7 @@ fun TypingKeyboardBody(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             when (symbolLayer) {
                 SymbolLayer.ALPHA -> AlphabetGrid(
@@ -580,7 +580,7 @@ private fun ColumnScope.AlphabetGrid(
                 Text(
                     text = label,
                     color = palette.textPrimary,
-                    fontSize = 19.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Normal,
                     modifier = Modifier.align(Alignment.Center)
                 )
@@ -610,7 +610,7 @@ private fun ColumnScope.AlphabetGrid(
                 Text(
                     text = label,
                     color = palette.textPrimary,
-                    fontSize = 19.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Normal,
                     modifier = Modifier.align(Alignment.Center)
                 )
@@ -672,7 +672,7 @@ private fun ColumnScope.AlphabetGrid(
                 Text(
                     text = label,
                     color = palette.textPrimary,
-                    fontSize = 19.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Normal,
                     modifier = Modifier.align(Alignment.Center)
                 )
@@ -1287,7 +1287,7 @@ internal fun HoldToRepeatKeyBox(
             .background(
                 if (pressed) palette.keySurface else (containerColor ?: palette.functionKeySurface)
             )
-            .border(0.5.dp, borderColor ?: palette.keyBorder, RoundedCornerShape(8.dp))
+            .border(0.5.dp, (borderColor ?: palette.keyBorder).copy(alpha = if (palette.isDark) 1f else 0.55f), RoundedCornerShape(8.dp))
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
@@ -1378,7 +1378,7 @@ internal fun KeyCapBox(
             .shadow(resolvedShadow, RoundedCornerShape(8.dp))
             .clip(RoundedCornerShape(8.dp))
             .background(animatedBg)
-            .border(0.5.dp, resolvedBorder, RoundedCornerShape(8.dp))
+            .border(0.5.dp, resolvedBorder.copy(alpha = if (palette.isDark) 1f else 0.55f), RoundedCornerShape(8.dp))
             .pointerInput(onLongPress != null) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
