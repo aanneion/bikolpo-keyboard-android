@@ -1,5 +1,10 @@
 package com.sajjadamin.bikolpo.ime
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.draw.scale
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -1356,13 +1361,25 @@ internal fun KeyCapBox(
     } else {
         containerColor
     }
+    // Gboard-style tactile feedback: key briefly shrinks on press and springs back.
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.93f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = 600f),
+        label = "keyPressScale"
+    )
+    val animatedBg by animateColorAsState(
+        targetValue = resolvedBg,
+        animationSpec = tween(durationMillis = 90),
+        label = "keyPressBg"
+    )
 
     Box(
         modifier = modifier
             .onGloballyPositioned { keyCoords = it }
+            .scale(pressScale)
             .shadow(resolvedShadow, RoundedCornerShape(8.dp))
             .clip(RoundedCornerShape(8.dp))
-            .background(resolvedBg)
+            .background(animatedBg)
             .border(0.5.dp, resolvedBorder, RoundedCornerShape(8.dp))
             .pointerInput(onLongPress != null) {
                 awaitEachGesture {

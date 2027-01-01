@@ -165,6 +165,7 @@ fun SettingsScreen(
     val clipboardHistoryEnabled by viewModel.clipboardHistoryEnabled.collectAsState()
     val clipboardImagesEnabled by viewModel.clipboardImagesEnabled.collectAsState()
     val clipboardAutoExpireEnabled by viewModel.clipboardAutoExpireEnabled.collectAsState()
+    val mediaImportEnabled by viewModel.mediaImportEnabled.collectAsState()
     val clipboardItemCount by viewModel.clipboardItemCount.collectAsState()
     val terminalKeysEnabled by viewModel.terminalKeysEnabled.collectAsState()
     val autoCapitalizationEnabled by viewModel.autoCapitalizationEnabled.collectAsState()
@@ -421,6 +422,8 @@ fun SettingsScreen(
                         clipboardHistoryEnabled = clipboardHistoryEnabled,
                         clipboardImagesEnabled = clipboardImagesEnabled,
                         clipboardAutoExpireEnabled = clipboardAutoExpireEnabled,
+                        mediaImportEnabled = mediaImportEnabled,
+                        onMediaImportChange = viewModel::setMediaImportEnabled,
                         clipboardItemCount = clipboardItemCount,
                         onClipboardHistoryChange = viewModel::setClipboardHistoryEnabled,
                         onClipboardImagesChange = viewModel::setClipboardImagesEnabled,
@@ -1457,6 +1460,8 @@ private fun ClipboardSettingsScreen(
     clipboardHistoryEnabled: Boolean,
     clipboardImagesEnabled: Boolean,
     clipboardAutoExpireEnabled: Boolean,
+    mediaImportEnabled: Boolean,
+    onMediaImportChange: (Boolean) -> Unit,
     clipboardItemCount: Int,
     onClipboardHistoryChange: (Boolean) -> Unit,
     onClipboardImagesChange: (Boolean) -> Unit,
@@ -1591,6 +1596,51 @@ private fun ClipboardSettingsScreen(
                 checked = clipboardAutoExpireEnabled,
                 enabled = clipboardHistoryEnabled,
                 onCheckedChange = onClipboardAutoExpireChange
+            )
+        }
+    }
+
+    val mediaContext = androidx.compose.ui.platform.LocalContext.current
+    val mediaPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) onMediaImportChange(true)
+    }
+
+    SectionCard(title = "Downloads & Screenshots") {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Save Recent Downloads & Screenshots",
+                    color = if (clipboardHistoryEnabled) colors.onSurface else colors.onSurfaceVariant,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = "Add new images from Download and Screenshots folders to clipboard history. Needs photo access.",
+                    color = colors.onSurfaceVariant,
+                    fontSize = 12.sp
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Switch(
+                checked = mediaImportEnabled,
+                enabled = clipboardHistoryEnabled,
+                onCheckedChange = { wantOn ->
+                    if (!wantOn) {
+                        onMediaImportChange(false)
+                    } else if (com.sajjadamin.bikolpo.core.clipboard.RecentMediaImporter.hasPermission(mediaContext)) {
+                        onMediaImportChange(true)
+                    } else {
+                        mediaPermissionLauncher.launch(
+                            com.sajjadamin.bikolpo.core.clipboard.RecentMediaImporter.requiredPermission()
+                        )
+                    }
+                }
             )
         }
     }
