@@ -231,9 +231,7 @@ private fun SuggestionStrip(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(10.dp))
-            .background(palette.canvasSurface)
-            .border(0.75.dp, palette.canvasBorder, RoundedCornerShape(10.dp))
+            .background(palette.backdrop)
             .horizontalScroll(scrollState)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
