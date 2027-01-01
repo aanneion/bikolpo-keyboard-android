@@ -74,55 +74,15 @@ fun EmojiPanelUi(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            // Top category tab strip
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(38.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(palette.canvasSurface)
-                    .border(0.75.dp, palette.canvasBorder, RoundedCornerShape(10.dp))
-                    .padding(horizontal = 4.dp, vertical = 3.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                EmojiCategory.entries.forEach { category ->
-                    val selected = category == selectedCategory
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(32.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (selected) palette.actionContainer else Color.Transparent)
-                            .clickable {
-                                if (hapticEnabled) {
-                                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                                }
-                                skinToneTarget = null
-                                selectedCategory = category
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = category.iconEmoji,
-                            fontSize = 17.sp,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
-            }
-
             // Emoji grid
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(palette.canvasSurface.copy(alpha = 0.65f))
-                    .border(0.5.dp, palette.canvasBorder, RoundedCornerShape(10.dp))
+                    .background(palette.backdrop)
             ) {
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(7),
+                    columns = GridCells.Fixed(8),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -193,18 +153,38 @@ fun EmojiPanelUi(
                     )
                 }
 
-                Box(
+                // Gboard-style category icon bar
+                Row(
                     modifier = Modifier
                         .weight(1f)
                         .height(44.dp),
-                    contentAlignment = Alignment.Center
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = selectedCategory.label,
-                        color = palette.textMuted,
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Medium
-                    )
+                    EmojiCategory.entries.forEach { category ->
+                        val selected = category == selectedCategory
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (selected) palette.actionContainer else Color.Transparent)
+                                .clickable {
+                                    if (hapticEnabled) {
+                                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                    }
+                                    skinToneTarget = null
+                                    selectedCategory = category
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = category.iconEmoji,
+                                fontSize = 17.sp,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
                 }
 
                 RepeatBackspaceKey(

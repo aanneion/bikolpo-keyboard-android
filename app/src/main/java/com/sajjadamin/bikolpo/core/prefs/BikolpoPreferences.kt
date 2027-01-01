@@ -529,6 +529,23 @@ class BikolpoPreferences internal constructor(
         _clipboardAutoExpireEnabled.value = enabled
     }
 
+    fun isMediaImportEnabled(): Boolean = prefs.getBoolean(KEY_MEDIA_IMPORT_ENABLED, false)
+
+    /** Enabling records "now" so only images downloaded/captured from this point on are imported. */
+    fun setMediaImportEnabled(enabled: Boolean) {
+        val editor = prefs.edit().putBoolean(KEY_MEDIA_IMPORT_ENABLED, enabled)
+        if (enabled) {
+            editor.putLong(KEY_MEDIA_IMPORT_LAST_SEEN_SEC, System.currentTimeMillis() / 1000L)
+        }
+        editor.apply()
+    }
+
+    fun getMediaImportLastSeenSec(): Long = prefs.getLong(KEY_MEDIA_IMPORT_LAST_SEEN_SEC, 0L)
+
+    fun setMediaImportLastSeenSec(value: Long) {
+        prefs.edit().putLong(KEY_MEDIA_IMPORT_LAST_SEEN_SEC, value).apply()
+    }
+
     fun getClipboardEpoch(): Long = readClipboardEpoch()
 
     fun bumpClipboardEpoch() {
@@ -752,6 +769,8 @@ class BikolpoPreferences internal constructor(
         private const val KEY_CLIPBOARD_IMAGES_ENABLED = "clipboard_images_enabled"
         private const val KEY_CLIPBOARD_AUTO_EXPIRE_ENABLED = "clipboard_auto_expire_enabled"
         private const val KEY_CLIPBOARD_EPOCH = "clipboard_epoch"
+        private const val KEY_MEDIA_IMPORT_ENABLED = "media_import_enabled"
+        private const val KEY_MEDIA_IMPORT_LAST_SEEN_SEC = "media_import_last_seen_sec"
         private const val KEY_TERMINAL_KEYS_ENABLED = "terminal_keys_enabled"
         private const val KEY_TEXT_SHORTCUTS_EPOCH = "text_shortcuts_epoch"
         private const val KEY_LEARNED_DATA_EPOCH = "learned_data_epoch"

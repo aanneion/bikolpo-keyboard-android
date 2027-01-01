@@ -75,7 +75,35 @@ private val FallbackDarkColorScheme = darkColorScheme(
     onError = Color(0xFF601410)
 )
 
-private fun buildKeyboardPalette(isDark: Boolean, colorScheme: ColorScheme): KeyboardPalette {
+private fun buildKeyboardPalette(
+    isDark: Boolean,
+    colorScheme: ColorScheme,
+    wallpaperDerived: Boolean = false
+): KeyboardPalette {
+    if (wallpaperDerived) {
+        // Monet: every keyboard surface is taken from the wallpaper-derived scheme so the
+        // whole keyboard (backdrop, keys, function keys, canvas) follows the wallpaper.
+        return KeyboardPalette(
+            isDark = isDark,
+            backdrop = colorScheme.surfaceContainer,
+            keySurface = colorScheme.surfaceContainerLowest,
+            keyBorder = colorScheme.outlineVariant,
+            functionKeySurface = colorScheme.secondaryContainer,
+            canvasSurface = colorScheme.surfaceContainerLow,
+            canvasBorder = colorScheme.outlineVariant,
+            textPrimary = colorScheme.onSurface,
+            textSecondary = colorScheme.onSurfaceVariant,
+            textMuted = colorScheme.outline,
+            accent = colorScheme.primary,
+            onAccent = colorScheme.onPrimary,
+            actionContainer = colorScheme.primaryContainer,
+            onActionContainer = colorScheme.onPrimaryContainer,
+            recordingRed = if (isDark) DarkRecordingRed else LightRecordingRed,
+            onRecordingRed = if (isDark) Color(0xFF200807) else Color.White,
+            readyGreen = if (isDark) DarkReadyGreen else LightReadyGreen,
+            warnAmber = if (isDark) DarkWarnAmber else LightWarnAmber
+        )
+    }
     return if (isDark) {
         KeyboardPalette(
             isDark = true,
@@ -127,13 +155,18 @@ fun BikolpoTheme(
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    val colorScheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    val wallpaperDerived = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val colorScheme = if (wallpaperDerived) {
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else {
         if (darkTheme) FallbackDarkColorScheme else FallbackLightColorScheme
     }
 
-    val keyboardPalette = buildKeyboardPalette(isDark = darkTheme, colorScheme = colorScheme)
+    val keyboardPalette = buildKeyboardPalette(
+        isDark = darkTheme,
+        colorScheme = colorScheme,
+        wallpaperDerived = wallpaperDerived
+    )
 
     CompositionLocalProvider(LocalKeyboardPalette provides keyboardPalette) {
         MaterialTheme(

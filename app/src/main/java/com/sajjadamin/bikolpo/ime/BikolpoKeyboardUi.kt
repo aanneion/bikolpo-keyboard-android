@@ -78,6 +78,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -1342,10 +1343,10 @@ private fun UnifiedTopBar(
     var chevronStartInPillPx by remember { mutableStateOf(Float.MAX_VALUE) }
 
     val talkBg by animateColorAsState(
-        targetValue = if (isListening) palette.recordingRed else palette.accent,
+        targetValue = if (isListening) palette.recordingRed else palette.actionContainer,
         label = "talkBg"
     )
-    val talkFg = if (isListening) palette.onRecordingRed else palette.onAccent
+    val talkFg = if (isListening) palette.onRecordingRed else palette.onActionContainer
 
     val pulseScale = if (isListening) {
         val transition = rememberInfiniteTransition(label = "micPulse")
@@ -1381,10 +1382,8 @@ private fun UnifiedTopBar(
             Box(
                 modifier = Modifier
                     .height(pillHeight)
-                    .shadow(if (palette.isDark) 0.dp else 1.dp, RoundedCornerShape(10.dp))
                     .clip(RoundedCornerShape(10.dp))
-                    .background(palette.functionKeySurface)
-                    .border(0.75.dp, palette.keyBorder, RoundedCornerShape(10.dp))
+                    .background(Color.Transparent)
                     .pointerInput(mode) {
                         detectTapGestures(
                             onTap = { currentOnToggleMode() },
@@ -1414,15 +1413,9 @@ private fun UnifiedTopBar(
                 Box(
                     modifier = Modifier
                         .height(pillHeight)
-                        .shadow(if (palette.isDark) 0.dp else 1.dp, RoundedCornerShape(10.dp))
                         .clip(RoundedCornerShape(10.dp))
                         .background(
-                            if (isClipboardOpen) palette.actionContainer else palette.functionKeySurface
-                        )
-                        .border(
-                            0.75.dp,
-                            if (isClipboardOpen) palette.accent else palette.keyBorder,
-                            RoundedCornerShape(10.dp)
+                            if (isClipboardOpen) palette.actionContainer else Color.Transparent
                         )
                         .clickable(onClick = onToggleClipboard)
                         .padding(horizontal = 10.dp),

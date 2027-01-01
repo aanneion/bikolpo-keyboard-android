@@ -269,6 +269,24 @@ class ClipboardHistoryStore(
         sortedCopyLocked()
     }
 
+    /**
+     * Called after an image clip was successfully committed to a text field.
+     * Only unpinned image clips are removed; text/link clips and pinned items are kept.
+     */
+    fun deleteImageAfterPaste(id: String): List<ClipboardItem> = synchronized(lock) {
+        ensureLoadedLocked()
+        val idx = items.indexOfFirst { it.id == id }
+        if (idx >= 0) {
+            val target = items[idx]
+            if (target.type == ClipType.IMAGE && !target.isPinned) {
+                items.removeAt(idx)
+                deleteMediaFileFor(target)
+                saveLocked()
+            }
+        }
+        sortedCopyLocked()
+    }
+
     fun clearRecent(): List<ClipboardItem> = synchronized(lock) {
         ensureLoadedLocked()
         val iter = items.iterator()
@@ -358,7 +376,7 @@ class ClipboardHistoryStore(
             }
         }
 
-        // 3. Cap unpinned items at MAX_UNPINNED_ITEMS (30, keep newest first).
+        // 3. Cap unpinned items at MAX_UNPINNED_ITEMS (100, keep newest first).
         val unpinned = items.filter { !it.isPinned }.sortedByDescending { it.createdAtMs }
         if (unpinned.size > MAX_UNPINNED_ITEMS) {
             val toRemoveIds = unpinned.drop(MAX_UNPINNED_ITEMS).map { it.id }.toSet()
@@ -439,8 +457,8 @@ class ClipboardHistoryStore(
     companion object {
         const val HISTORY_FILENAME = "clipboard_history.json"
         const val MEDIA_DIR_NAME = "clipboard_media"
-        const val MAX_UNPINNED_ITEMS = 30
-        const val MAX_PINNED_ITEMS = 30
+        const val MAX_UNPINNED_ITEMS = 100
+        const val MAX_PINNED_ITEMS = 5
         const val MAX_TEXT_LENGTH = 10_000
         const val AUTO_EXPIRE_MS = 24L * 60L * 60L * 1000L
         const val MAX_UNPINNED_IMAGE_BYTES = 15L * 1024L * 1024L

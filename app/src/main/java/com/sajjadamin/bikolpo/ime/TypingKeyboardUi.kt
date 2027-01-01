@@ -1,5 +1,10 @@
 package com.sajjadamin.bikolpo.ime
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.draw.scale
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -115,7 +120,7 @@ fun TypingKeyboardBody(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(5.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         SuggestionStrip(
             height = suggestionStripHeight,
@@ -140,7 +145,7 @@ fun TypingKeyboardBody(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             when (symbolLayer) {
                 SymbolLayer.ALPHA -> AlphabetGrid(
@@ -226,9 +231,7 @@ private fun SuggestionStrip(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(10.dp))
-            .background(palette.canvasSurface)
-            .border(0.75.dp, palette.canvasBorder, RoundedCornerShape(10.dp))
+            .background(palette.backdrop)
             .horizontalScroll(scrollState)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -577,7 +580,7 @@ private fun ColumnScope.AlphabetGrid(
                 Text(
                     text = label,
                     color = palette.textPrimary,
-                    fontSize = 19.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Normal,
                     modifier = Modifier.align(Alignment.Center)
                 )
@@ -607,7 +610,7 @@ private fun ColumnScope.AlphabetGrid(
                 Text(
                     text = label,
                     color = palette.textPrimary,
-                    fontSize = 19.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Normal,
                     modifier = Modifier.align(Alignment.Center)
                 )
@@ -669,7 +672,7 @@ private fun ColumnScope.AlphabetGrid(
                 Text(
                     text = label,
                     color = palette.textPrimary,
-                    fontSize = 19.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Normal,
                     modifier = Modifier.align(Alignment.Center)
                 )
@@ -1177,8 +1180,8 @@ internal fun EnterActionKeyCap(
     val view = LocalView.current
     KeyCapBox(
         modifier = modifier,
-        containerColor = palette.accent,
-        borderColor = palette.accent,
+        containerColor = palette.actionContainer,
+        borderColor = palette.actionContainer,
         elevation = 0.dp,
         onTap = onActionKey,
         onLongPress = {
@@ -1191,7 +1194,7 @@ internal fun EnterActionKeyCap(
         Icon(
             imageVector = Icons.Rounded.Settings,
             contentDescription = null,
-            tint = palette.onAccent.copy(alpha = 0.72f),
+            tint = palette.onActionContainer.copy(alpha = 0.85f),
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 3.dp, end = 4.dp)
@@ -1279,12 +1282,11 @@ internal fun HoldToRepeatKeyBox(
 
     Box(
         modifier = modifier
-            .shadow(if (palette.isDark || pressed) 0.dp else 1.dp, RoundedCornerShape(8.dp))
-            .clip(RoundedCornerShape(8.dp))
+            .shadow(0.dp, RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(
                 if (pressed) palette.keySurface else (containerColor ?: palette.functionKeySurface)
             )
-            .border(0.5.dp, borderColor ?: palette.keyBorder, RoundedCornerShape(8.dp))
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
@@ -1349,21 +1351,32 @@ internal fun KeyCapBox(
     var keyCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     val resolvedBorder = borderColor ?: palette.keyBorder
-    val resolvedShadow = elevation ?: if (palette.isDark || pressed) 0.dp else 1.dp
+    val resolvedShadow = elevation ?: 0.dp
     val resolvedBg = if (pressed) {
         if (containerColor == palette.accent) containerColor.copy(alpha = 0.82f)
         else palette.functionKeySurface
     } else {
         containerColor
     }
+    // Gboard-style tactile feedback: key briefly shrinks on press and springs back.
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.93f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = 600f),
+        label = "keyPressScale"
+    )
+    val animatedBg by animateColorAsState(
+        targetValue = resolvedBg,
+        animationSpec = tween(durationMillis = 90),
+        label = "keyPressBg"
+    )
 
     Box(
         modifier = modifier
             .onGloballyPositioned { keyCoords = it }
-            .shadow(resolvedShadow, RoundedCornerShape(8.dp))
-            .clip(RoundedCornerShape(8.dp))
-            .background(resolvedBg)
-            .border(0.5.dp, resolvedBorder, RoundedCornerShape(8.dp))
+            .scale(pressScale)
+            .shadow(resolvedShadow, RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(10.dp))
+            .background(animatedBg)
             .pointerInput(onLongPress != null) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)

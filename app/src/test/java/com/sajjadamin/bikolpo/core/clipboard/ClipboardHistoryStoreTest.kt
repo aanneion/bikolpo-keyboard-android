@@ -22,15 +22,15 @@ class ClipboardHistoryStoreTest {
             assertNotNull(link)
             assertEquals(ClipType.LINK, link?.type)
 
-            // Add 34 more unique items (total 35) -> unpinned capped at 30.
-            for (i in 1..34) {
+            // Add 104 more unique items (total 105) -> unpinned capped at 100.
+            for (i in 1..104) {
                 now += 10L
                 val added = store.addTextClip("item-$i", autoExpireEnabled = false)
                 assertEquals(ClipType.TEXT, added?.type)
             }
             val list = store.getItems(autoExpireEnabled = false)
-            assertEquals(30, list.size)
-            assertEquals("item-34", list.first().text)
+            assertEquals(100, list.size)
+            assertEquals("item-104", list.first().text)
             assertFalse(list.any { it.text == "Check https://bikolpo.app/docs" })
 
             // Pinning an item preserves it across further additions & moves to top on re-copy.

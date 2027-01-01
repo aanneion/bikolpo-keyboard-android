@@ -126,6 +126,16 @@ class BikolpoImeService :
         handlePrimaryClipChanged()
     }
 
+    private var mediaImportJob: Job? = null
+    private val mediaStoreObserver = object : android.database.ContentObserver(
+        android.os.Handler(android.os.Looper.getMainLooper())
+    ) {
+        override fun onChange(selfChange: Boolean) {
+            scheduleMediaImport()
+        }
+    }
+    private var mediaObserverRegistered = false
+
     override fun onCreate() {
         super.onCreate()
         savedStateRegistryController.performRestore(null)
@@ -141,6 +151,7 @@ class BikolpoImeService :
         clipboardStore = ClipboardHistoryStore(applicationContext.filesDir)
         clipboardManager = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
         clipboardManager.addPrimaryClipChangedListener(primaryClipListener)
+        registerMediaObserverIfEnabled()
         lastHandledDataEpoch = preferences.getLearnedDataEpoch()
         lastHandledShortcutsEpoch = preferences.getTextShortcutsEpoch()
         lastHandledClipboardEpoch = preferences.getClipboardEpoch()
@@ -470,6 +481,8 @@ class BikolpoImeService :
         super.onStartInputView(info, restarting)
         idleUnloadJob?.cancel()
         idleUnloadJob = null
+        refreshMediaObserverState()
+        scheduleMediaImport()
 
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
@@ -632,6 +645,7 @@ class BikolpoImeService :
 
     override fun onDestroy() {
         clipboardManager.removePrimaryClipChangedListener(primaryClipListener)
+        unregisterMediaObserver()
         idleUnloadJob?.cancel()
         restartJob?.cancel()
         languageSwitchJob?.cancel()
@@ -2446,6 +2460,15 @@ class BikolpoImeService :
             }
             if (!committed) {
                 showClipboardNotice("This text box doesn't support images")
+            } else {
+                val autoExpire = preferences.isClipboardAutoExpireEnabled()
+                serviceScope.launch(Dispatchers.IO) {
+                    clipboardStore.deleteImageAfterPaste(item.id)
+                    val updated = clipboardStore.getItems(autoExpire)
+                    withContext(Dispatchers.Main) {
+                        uiState.update { it.copy(clipboardItems = updated) }
+                    }
+                }
             }
             return
         }
@@ -2520,6 +2543,65 @@ class BikolpoImeService :
                     }
                 }
             }
+        }
+    }
+
+    private fun registerMediaObserverIfEnabled() {
+        if (mediaObserverRegistered) return
+        if (!preferences.isMediaImportEnabled()) return
+        if (!com.sajjadamin.bikolpo.core.clipboard.RecentMediaImporter.hasPermission(this)) return
+        try {
+            contentResolver.registerContentObserver(
+                android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                true,
+                mediaStoreObserver
+            )
+            mediaObserverRegistered = true
+        } catch (_: Exception) {
+        }
+        scheduleMediaImport()
+    }
+
+    private fun unregisterMediaObserver() {
+        mediaImportJob?.cancel()
+        if (!mediaObserverRegistered) return
+        try {
+            contentResolver.unregisterContentObserver(mediaStoreObserver)
+        } catch (_: Exception) {
+        }
+        mediaObserverRegistered = false
+    }
+
+    /** Debounced: MediaStore fires several change events for one download. */
+    private fun scheduleMediaImport() {
+        if (!preferences.isMediaImportEnabled()) return
+        mediaImportJob?.cancel()
+        mediaImportJob = serviceScope.launch(Dispatchers.IO) {
+            delay(1500L)
+            val autoExpire = preferences.isClipboardAutoExpireEnabled()
+            val lastSeen = preferences.getMediaImportLastSeenSec()
+            val newMark = com.sajjadamin.bikolpo.core.clipboard.RecentMediaImporter.importNew(
+                context = applicationContext,
+                store = clipboardStore,
+                lastSeenSec = lastSeen,
+                autoExpireEnabled = autoExpire
+            )
+            if (newMark > lastSeen) {
+                preferences.setMediaImportLastSeenSec(newMark)
+                val updated = clipboardStore.getItems(autoExpire)
+                withContext(Dispatchers.Main.immediate) {
+                    uiState.update { it.copy(clipboardItems = updated, hasFreshClipboardDot = !it.isClipboardOpen) }
+                }
+            }
+        }
+    }
+
+    /** Keeps the MediaStore observer in sync with the settings toggle each time the keyboard shows. */
+    private fun refreshMediaObserverState() {
+        if (preferences.isMediaImportEnabled()) {
+            registerMediaObserverIfEnabled()
+        } else {
+            unregisterMediaObserver()
         }
     }
 

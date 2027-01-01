@@ -236,6 +236,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         preferences.setClipboardImagesEnabled(enabled)
     }
 
+    private val _mediaImportEnabled = MutableStateFlow(preferences.isMediaImportEnabled())
+    val mediaImportEnabled: StateFlow<Boolean> = _mediaImportEnabled.asStateFlow()
+
+    fun setMediaImportEnabled(enabled: Boolean) {
+        preferences.setMediaImportEnabled(enabled)
+        _mediaImportEnabled.value = enabled
+    }
+
     fun setClipboardAutoExpireEnabled(enabled: Boolean) {
         preferences.setClipboardAutoExpireEnabled(enabled)
         refreshClipboardCount()

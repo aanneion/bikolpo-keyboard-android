@@ -87,7 +87,6 @@ fun ClipboardPanelUi(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
             .background(palette.canvasSurface)
-            .border(1.dp, palette.canvasBorder, RoundedCornerShape(14.dp))
     ) {
         Column(
             modifier = Modifier
@@ -238,7 +237,6 @@ fun ClipboardPanelUi(
                         .fillMaxWidth(0.84f)
                         .clip(RoundedCornerShape(14.dp))
                         .background(palette.keySurface)
-                        .border(1.dp, palette.keyBorder, RoundedCornerShape(14.dp))
                         .clickable(enabled = false, onClick = {})
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -390,10 +388,12 @@ private fun ClipboardGridCard(
         modifier = cardModifier
             .clip(RoundedCornerShape(10.dp))
             .background(palette.keySurface)
-            .border(
-                width = if (item.isPinned) 1.dp else 0.75.dp,
-                color = if (item.isPinned) palette.accent.copy(alpha = 0.55f) else palette.keyBorder,
-                shape = RoundedCornerShape(10.dp)
+            .then(
+                if (item.isPinned) {
+                    Modifier.border(1.dp, palette.accent.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                } else {
+                    Modifier
+                }
             )
             .combinedClickable(
                 onClick = onTap,
@@ -503,7 +503,6 @@ private fun InlineConfirmOverlay(
                 .fillMaxWidth(0.84f)
                 .clip(RoundedCornerShape(14.dp))
                 .background(palette.keySurface)
-                .border(1.dp, palette.keyBorder, RoundedCornerShape(14.dp))
                 .clickable(enabled = false, onClick = {})
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
